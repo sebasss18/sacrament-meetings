@@ -227,13 +227,25 @@ function getSpeakers(formData: FormData) {
   }));
 }
 
+function getOptionalText(formData: FormData, name: string): string | null {
+  const value = String(formData.get(name) ?? "").trim();
+  return value || null;
+}
+
 function getMeetingData(formData: FormData) {
+  const attendance = formData.get("attendance");
+
   return {
     date: formData.get("date"),
+    attendance:
+      attendance === null || attendance === "" ? null : Number(attendance),
     meetingType: formData.get("meetingType"),
     presiding: formData.get("presiding"),
     conducting: formData.get("conducting"),
+    visitors: getOptionalText(formData, "visitors"),
     announcements: getAnnouncements(formData),
+    pianist: getOptionalText(formData, "pianist"),
+    hymnDirector: getOptionalText(formData, "hymnDirector"),
 
     openingHymn: {
       number: Number(formData.get("openingHymnNumber")),

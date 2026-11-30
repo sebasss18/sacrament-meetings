@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { deleteMeeting, type FormState } from "@/lib/actions";
+import { dangerButtonClass } from "./ui";
 
 interface DeleteMeetingProps {
   id: number;
@@ -28,6 +29,7 @@ export default function DeleteMeeting({ id }: DeleteMeetingProps) {
           event.preventDefault();
         }
       }}
+      className="w-full sm:w-auto"
     >
       {state.message && (
         <p className="mb-2 text-sm text-red-600">{state.message}</p>
@@ -35,7 +37,7 @@ export default function DeleteMeeting({ id }: DeleteMeetingProps) {
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-full border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition duration-300 hover:scale-104 hover:bg-red-50 disabled:opacity-60 dark:border-red-400 dark:text-red-400 dark:hover:bg-red-950"
+        className={`${dangerButtonClass} w-full sm:w-auto`}
       >
         {isPending ? "Eliminando…" : "Eliminar"}
       </button>

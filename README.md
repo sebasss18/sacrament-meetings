@@ -33,6 +33,13 @@ npm run auth:hash-password
 
 Save the resulting hash in that user's `password` field. Passwords must be at least 8 characters. `.env.local` is ignored by Git; do not commit secrets.
 
+## Meeting planning fields
+
+Before deploying the meeting planner fields for attendance, visitors, pianist,
+and hymn director, run [`scripts/add-meeting-planning-fields.sql`](./scripts/add-meeting-planning-fields.sql)
+once against the PostgreSQL database configured by `DATABASE_URL`. The migration
+is safe to run more than once.
+
 ## Protected access
 
 - `/meetings` and `/account` require a signed-in account from the private users database.

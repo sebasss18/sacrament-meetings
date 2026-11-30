@@ -53,10 +53,14 @@ export async function getMeetings(
     SELECT
       id,
       to_char(date, 'YYYY-MM-DD') AS "date",
+      attendance,
       meeting_type AS "meetingType",
       presiding,
       conducting,
+      visitors,
       announcements,
+      pianist,
+      hymn_director AS "hymnDirector",
       opening_hymn AS "openingHymn",
       opening_prayer AS "openingPrayer",
       ward_business AS "wardBusiness",
@@ -78,6 +82,41 @@ export async function getMeetings(
   `;
 
   return rows as unknown as SacramentMeeting[];
+}
+
+export async function getUpcomingMeeting(
+  today: string,
+): Promise<SacramentMeeting | null> {
+  const rows = await getSql()`
+    SELECT
+      id,
+      to_char(date, 'YYYY-MM-DD') AS "date",
+      attendance,
+      meeting_type AS "meetingType",
+      presiding,
+      conducting,
+      visitors,
+      announcements,
+      pianist,
+      hymn_director AS "hymnDirector",
+      opening_hymn AS "openingHymn",
+      opening_prayer AS "openingPrayer",
+      ward_business AS "wardBusiness",
+      stake_business AS "stakeBusiness",
+      callings,
+      sacrament_hymn AS "sacramentHymn",
+      speakers,
+      closing_hymn AS "closingHymn",
+      closing_prayer AS "closingPrayer"
+    FROM meetings
+    WHERE date >= ${today}
+    ORDER BY date ASC
+    LIMIT 1
+  `;
+
+  const meetingRows = rows as Array<Record<string, unknown>>;
+
+  return (meetingRows[0] as unknown as SacramentMeeting) ?? null;
 }
 
 export async function getMeetingsTotalPages(
@@ -108,10 +147,14 @@ export async function getMeetingById(
     SELECT
       id,
       to_char(date, 'YYYY-MM-DD') AS "date",
+      attendance,
       meeting_type AS "meetingType",
       presiding,
       conducting,
+      visitors,
       announcements,
+      pianist,
+      hymn_director AS "hymnDirector",
       opening_hymn AS "openingHymn",
       opening_prayer AS "openingPrayer",
       ward_business AS "wardBusiness",
@@ -136,10 +179,14 @@ export async function createMeeting(
   const rows = await getSql()`
     INSERT INTO meetings (
       date,
+      attendance,
       meeting_type,
       presiding,
       conducting,
+      visitors,
       announcements,
+      pianist,
+      hymn_director,
       opening_hymn,
       opening_prayer,
       ward_business,
@@ -152,10 +199,14 @@ export async function createMeeting(
     )
     VALUES (
       ${data.date},
+      ${data.attendance},
       ${data.meetingType},
       ${data.presiding},
       ${data.conducting},
+      ${data.visitors},
       ${data.announcements ?? []},
+      ${data.pianist},
+      ${data.hymnDirector},
       ${JSON.stringify(data.openingHymn)},
       ${data.openingPrayer},
       ${JSON.stringify(data.wardBusiness)},
@@ -169,10 +220,14 @@ export async function createMeeting(
     RETURNING
       id,
       to_char(date, 'YYYY-MM-DD') AS "date",
+      attendance,
       meeting_type AS "meetingType",
       presiding,
       conducting,
+      visitors,
       announcements,
+      pianist,
+      hymn_director AS "hymnDirector",
       opening_hymn AS "openingHymn",
       opening_prayer AS "openingPrayer",
       ward_business AS "wardBusiness",
@@ -197,10 +252,14 @@ export async function updateMeeting(
     UPDATE meetings
     SET
       date = ${updates.date},
+      attendance = ${updates.attendance},
       meeting_type = ${updates.meetingType},
       presiding = ${updates.presiding},
       conducting = ${updates.conducting},
+      visitors = ${updates.visitors},
       announcements = ${updates.announcements ?? []},
+      pianist = ${updates.pianist},
+      hymn_director = ${updates.hymnDirector},
       opening_hymn = ${JSON.stringify(updates.openingHymn)},
       opening_prayer = ${updates.openingPrayer},
       ward_business = ${JSON.stringify(updates.wardBusiness)},
@@ -214,10 +273,14 @@ export async function updateMeeting(
     RETURNING
       id,
       to_char(date, 'YYYY-MM-DD') AS "date",
+      attendance,
       meeting_type AS "meetingType",
       presiding,
       conducting,
+      visitors,
       announcements,
+      pianist,
+      hymn_director AS "hymnDirector",
       opening_hymn AS "openingHymn",
       opening_prayer AS "openingPrayer",
       ward_business AS "wardBusiness",

@@ -24,10 +24,14 @@ export interface CallingItem {
 export interface SacramentMeeting {
   id: number;
   date: string;
+  attendance: number | null;
   meetingType: MeetingType;
   presiding: string;
   conducting: string;
+  visitors: string | null;
   announcements?: string[];
+  pianist: string | null;
+  hymnDirector: string | null;
   openingHymn: Hymn;
   openingPrayer: string;
   wardBusiness: WardBusinessItem[];

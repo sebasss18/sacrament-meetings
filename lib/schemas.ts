@@ -29,6 +29,8 @@ export const CallingItemSchema = z.object({
 export const MeetingFormSchema = z.object({
   date: z.string().min(1, "La fecha es obligatoria."),
 
+  attendance: z.number().int().nonnegative().nullable().default(null),
+
   meetingType: z.enum(["testimony", "regular", "stake", "general"], {
     error: "Selecciona un tipo de reunión válido.",
   }),
@@ -37,7 +39,13 @@ export const MeetingFormSchema = z.object({
 
   conducting: z.string().min(1, "La persona que dirige es obligatoria."),
 
+  visitors: z.string().trim().nullable().default(null),
+
   announcements: z.array(z.string()).optional(),
+
+  pianist: z.string().trim().nullable().default(null),
+
+  hymnDirector: z.string().trim().nullable().default(null),
 
   openingHymn: HymnSchema,
 

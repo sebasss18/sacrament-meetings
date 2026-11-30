@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import MeetingDetail from "@/components/meetings/MeetingDetail";
-import { getMeetings } from "../../../../lib/meetings-db";
+import { getTodayInMountainTime } from "@/lib/date-utils";
+import { getUpcomingMeeting } from "@/lib/meetings-db";
 
 export const metadata: Metadata = {
   title: "Reunión actual",
@@ -9,13 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CurrentMeetingPage() {
-  const meetings = await getMeetings();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const upcomingMeeting = meetings
-    .filter((meeting) => new Date(meeting.date) >= today)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
+  const upcomingMeeting = await getUpcomingMeeting(getTodayInMountainTime());
 
   if (!upcomingMeeting) {
     return (

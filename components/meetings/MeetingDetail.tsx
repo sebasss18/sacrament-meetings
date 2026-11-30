@@ -4,6 +4,12 @@ import { auth } from "@/auth";
 import DeleteMeeting from "./DeleteMeeting";
 import type { CallingItem, SacramentMeeting } from "@/lib/types";
 import { meetingTypeLabels, speakerTypeLabels } from "@/lib/labels";
+import {
+  PageHeader,
+  Section,
+  actionBarClass,
+  primaryButtonClass,
+} from "./ui";
 
 interface MeetingDetailProps {
   meeting: SacramentMeeting;
@@ -14,31 +20,9 @@ const callingTypeLabels: Record<CallingItem["type"], string> = {
   calling: "Llamamiento",
 };
 
-function Section({
-  title,
-  first,
-  children,
-}: {
-  title: string;
-  first?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      className={`mb-8 ${first ? "" : "border-t border-slate-200 pt-8"}`}
-    >
-      <h2 className="mb-5 flex items-center gap-3 text-xl font-semibold tracking-tight text-slate-800">
-        <span className="h-5 w-1 rounded-full bg-sky-400" />
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
 function Detail({ label, value }: { label: string; value: string }) {
   return (
-    <div>
+    <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
       <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
         {label}
       </dt>
@@ -49,15 +33,15 @@ function Detail({ label, value }: { label: string; value: string }) {
 
 function Hymn({ hymn }: { hymn: { number: number; title: string } }) {
   return (
-    <div className="flex items-center gap-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-      <span className="flex h-9 min-w-9 items-center justify-center rounded-md bg-slate-800 px-2 text-sm font-semibold text-white">
+    <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+      <span className="flex h-10 min-w-10 items-center justify-center rounded-lg bg-slate-800 px-2 text-sm font-semibold text-white">
         {hymn.number}
       </span>
       <div className="min-w-0">
         <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
           Himno
         </p>
-        <p className="font-medium text-slate-800">{hymn.title}</p>
+        <p className="truncate font-medium text-slate-800">{hymn.title}</p>
       </div>
     </div>
   );
@@ -76,6 +60,10 @@ function BulletList({ items }: { items: string[] }) {
   );
 }
 
+function Stack({ children }: { children: ReactNode }) {
+  return <div className="space-y-3">{children}</div>;
+}
+
 export default async function MeetingDetail({ meeting }: MeetingDetailProps) {
   const session = await auth();
 
@@ -85,12 +73,15 @@ export default async function MeetingDetail({ meeting }: MeetingDetailProps) {
   );
 
   const callings = meeting.callings ?? [];
+  const announcements = meeting.announcements ?? [];
+  const hasAnnouncements =
+    announcements.length > 0 || meeting.pianist || meeting.hymnDirector;
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <div className="mx-auto w-full max-w-3xl space-y-5">
       <Link
         href="/meetings"
-        className="group mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors duration-300 hover:text-slate-900"
+        className="group inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors duration-300 hover:text-slate-900"
       >
         <span className="transition-transform duration-300 group-hover:-translate-x-1">
           ←
@@ -98,95 +89,112 @@ export default async function MeetingDetail({ meeting }: MeetingDetailProps) {
         Volver a reuniones
       </Link>
 
-      <article className="rounded-xl bg-white p-6 shadow-xl ring-1 ring-slate-200 sm:p-8">
-        <header className="mb-8">
-          <p className="flex items-center gap-2 text-sm font-medium text-slate-600">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-300 opacity-75 motion-reduce:animate-none" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-sky-300" />
-            </span>
-            {meetingTypeLabels[meeting.meetingType]}
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-800">
-            {date}
-          </h1>
-
-          <dl className="mt-6 grid gap-5 sm:grid-cols-2">
-            <Detail label="Preside" value={meeting.presiding} />
-            <Detail label="Dirige" value={meeting.conducting} />
-          </dl>
-        </header>
-
-        {meeting.announcements && meeting.announcements.length > 0 && (
-          <Section title="Anuncios" first>
-            <BulletList items={meeting.announcements} />
-          </Section>
-        )}
-
-        <Section
-          title="Inicio"
-          first={!meeting.announcements || meeting.announcements.length === 0}
-        >
-          <div className="space-y-4">
-            <Hymn hymn={meeting.openingHymn} />
-            <dl>
-              <Detail label="Oración inicial" value={meeting.openingPrayer} />
-            </dl>
-          </div>
-        </Section>
-
-        {meeting.wardBusiness.length > 0 && (
-          <Section title="Asuntos del barrio">
-            <BulletList
-              items={meeting.wardBusiness.map((item) => item.description)}
-            />
-          </Section>
-        )}
-
-        <Section title="Asuntos de la estaca">
-          <span
-            className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${
-              meeting.stakeBusiness
-                ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200"
-                : "bg-slate-100 text-slate-600 ring-1 ring-slate-200"
-            }`}
-          >
-            {meeting.stakeBusiness ? "Sí" : "No"}
+      <PageHeader
+        eyebrow={meetingTypeLabels[meeting.meetingType]}
+        title={date}
+        titleClassName="capitalize"
+      >
+        {meeting.attendance !== null && (
+          <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white ring-1 ring-white/20">
+            Asistencia: {meeting.attendance}
           </span>
-        </Section>
-
-        {callings.length > 0 && (
-          <Section title="Relevos y llamamientos">
-            <ul className="space-y-3">
-              {callings.map((calling, index) => (
-                <li
-                  key={index}
-                  className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
-                >
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${
-                      calling.type === "release"
-                        ? "bg-slate-100 text-slate-600 ring-slate-200"
-                        : "bg-sky-50 text-sky-700 ring-sky-200"
-                    }`}
-                  >
-                    {callingTypeLabels[calling.type]}
-                  </span>
-                  <p className="font-semibold text-slate-800">{calling.name}</p>
-                  <p className="text-slate-600">{calling.position}</p>
-                </li>
-              ))}
-            </ul>
-          </Section>
         )}
+      </PageHeader>
 
-        <Section title="Santa Cena">
-          <Hymn hymn={meeting.sacramentHymn} />
+      <Section title="Dirección de la reunión">
+        <dl className="grid gap-3 sm:grid-cols-2">
+          <Detail label="Preside" value={meeting.presiding} />
+          <Detail label="Dirige" value={meeting.conducting} />
+          {meeting.visitors && (
+            <Detail label="Visitantes" value={meeting.visitors} />
+          )}
+        </dl>
+      </Section>
+
+      {hasAnnouncements && (
+        <Section title="Anuncios">
+          {announcements.length > 0 && <BulletList items={announcements} />}
+          {(meeting.pianist || meeting.hymnDirector) && (
+            <dl
+              className={`grid gap-3 sm:grid-cols-2 ${
+                announcements.length > 0 ? "mt-5" : ""
+              }`}
+            >
+              {meeting.pianist && (
+                <Detail label="Pianista" value={meeting.pianist} />
+              )}
+              {meeting.hymnDirector && (
+                <Detail
+                  label="Dirección de himnos"
+                  value={meeting.hymnDirector}
+                />
+              )}
+            </dl>
+          )}
         </Section>
+      )}
 
-        <Section title="Discursantes">
-          <ol className="space-y-3">
+      <Section title="Inicio">
+        <Stack>
+          <Hymn hymn={meeting.openingHymn} />
+          <dl>
+            <Detail label="Oración inicial" value={meeting.openingPrayer} />
+          </dl>
+        </Stack>
+      </Section>
+
+      {meeting.wardBusiness.length > 0 && (
+        <Section title="Asuntos del barrio">
+          <BulletList
+            items={meeting.wardBusiness.map((item) => item.description)}
+          />
+        </Section>
+      )}
+
+      <Section title="Asuntos de la estaca">
+        <span
+          className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${
+            meeting.stakeBusiness
+              ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200"
+              : "bg-slate-100 text-slate-600 ring-1 ring-slate-200"
+          }`}
+        >
+          {meeting.stakeBusiness ? "Sí" : "No"}
+        </span>
+      </Section>
+
+      {callings.length > 0 && (
+        <Section title="Relevos y llamamientos">
+          <ul className="space-y-3">
+            {callings.map((calling, index) => (
+              <li
+                key={index}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 bg-slate-50 p-4"
+              >
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${
+                    calling.type === "release"
+                      ? "bg-slate-100 text-slate-600 ring-slate-200"
+                      : "bg-sky-50 text-sky-700 ring-sky-200"
+                  }`}
+                >
+                  {callingTypeLabels[calling.type]}
+                </span>
+                <p className="font-semibold text-slate-800">{calling.name}</p>
+                <p className="text-slate-600">{calling.position}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <Section title="Santa Cena">
+        <Hymn hymn={meeting.sacramentHymn} />
+      </Section>
+
+      <Section title="Discursantes">
+        {meeting.speakers.length > 0 ? (
+          <ol className="relative space-y-3">
             {meeting.speakers.map((speaker, index) => (
               <li
                 key={index}
@@ -199,40 +207,42 @@ export default async function MeetingDetail({ meeting }: MeetingDetailProps) {
                 <div className="min-w-0">
                   <p className="font-semibold text-slate-800">{speaker.name}</p>
                   <p className="mt-0.5 text-slate-600">{speaker.topic}</p>
-                  <p className="mt-2 inline-flex rounded-full bg-white px-2.5 py-0.5 text-xs font-medium capitalize text-slate-500 ring-1 ring-slate-200">
+                  <p className="mt-2 inline-flex rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-slate-500 ring-1 ring-slate-200">
                     {speakerTypeLabels[speaker.type]}
                   </p>
                 </div>
               </li>
             ))}
           </ol>
-        </Section>
-
-        <Section title="Cierre">
-          <div className="space-y-4">
-            <Hymn hymn={meeting.closingHymn} />
-            <dl>
-              <Detail label="Oración final" value={meeting.closingPrayer} />
-            </dl>
-          </div>
-        </Section>
-
-        {session?.user && (
-          <div className="flex flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center">
-            <Link
-              href={`/meetings/${meeting.id}/edit`}
-              className="group inline-flex items-center justify-center gap-2 rounded-lg bg-slate-800 px-6 py-3 font-semibold text-white shadow-md transition-all duration-300 hover:scale-105 hover:bg-slate-700 hover:shadow-lg hover:shadow-black/30 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 active:scale-100"
-            >
-              Editar reunión
-              <span className="transition-transform duration-300 group-hover:translate-x-1">
-                →
-              </span>
-            </Link>
-
-            <DeleteMeeting id={meeting.id} />
-          </div>
+        ) : (
+          <p className="text-sm text-slate-500">No hay discursantes programados.</p>
         )}
-      </article>
+      </Section>
+
+      <Section title="Cierre">
+        <Stack>
+          <Hymn hymn={meeting.closingHymn} />
+          <dl>
+            <Detail label="Oración final" value={meeting.closingPrayer} />
+          </dl>
+        </Stack>
+      </Section>
+
+      {session?.user && (
+        <div className={actionBarClass}>
+          <DeleteMeeting id={meeting.id} />
+
+          <Link
+            href={`/meetings/${meeting.id}/edit`}
+            className={primaryButtonClass}
+          >
+            Editar reunión
+            <span className="transition-transform duration-300 group-hover:translate-x-1">
+              →
+            </span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
