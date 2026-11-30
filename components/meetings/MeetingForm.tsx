@@ -659,7 +659,7 @@ export default function MeetingForm({
         </HymnFields>
       </Section>
 
-      <div className={`${actionBarClass} sticky bottom-4 z-10`}>
+      <div className={actionBarClass}>
         {cancelHref && (
           <Link href={cancelHref} className={secondaryButtonClass}>
             Cancelar
